@@ -109,9 +109,9 @@ terraform destroy
 `infra/.terraform.lock.hcl` records the provider version and verified hashes.
 Terraform state (`*.tfstate`) and downloaded providers (`.terraform/`) stay
 local because state may contain secrets and machine-specific IDs. The
-`Terraform` GitHub Actions workflow validates each change; a manual workflow
-run applies the service on an ephemeral runner, checks `/healthz`, and
-destroys the resources.
+`Terraform` GitHub Actions workflow validates each change; on pull requests
+or a manual run it also applies the service on an ephemeral runner, checks
+`/healthz`, and destroys the resources.
 
 `ansible/site.yml` prepares a local app directory and `PORT` configuration.
 To demonstrate that repeating the playbook does not make another change:
