@@ -86,3 +86,44 @@ git push origin main
 
 Argo CD then restores the previous image. `kubectl rollout undo` would be
 overwritten by Argo CD's self-healing because Git would still specify the bad image.
+
+## Infrastructure as code (M6)
+
+The `infra/` directory describes this service as a Docker image, a network and
+a container. The image is pinned to a full commit SHA in `infra/variables.tf`;
+the container receives the same `PORT` value that Terraform publishes on the
+host. Run the following from the repository root with Docker and Terraform
+installed:
+
+```bash
+cd infra
+terraform init
+terraform fmt -check
+terraform validate
+terraform plan
+terraform apply
+curl "$(terraform output -raw healthz_url)"
+terraform destroy
+```
+
+`infra/.terraform.lock.hcl` records the provider version and verified hashes.
+Terraform state (`*.tfstate`) and downloaded providers (`.terraform/`) stay
+local because state may contain secrets and machine-specific IDs. The
+`Terraform` GitHub Actions workflow validates each change; a manual workflow
+run applies the service on an ephemeral runner, checks `/healthz`, and
+destroys the resources.
+
+`ansible/site.yml` prepares a local app directory and `PORT` configuration.
+To demonstrate that repeating the playbook does not make another change:
+
+```bash
+ansible-playbook -i ansible/inventory.ini ansible/site.yml --syntax-check
+ansible-playbook -i ansible/inventory.ini ansible/site.yml
+ansible-playbook -i ansible/inventory.ini ansible/site.yml
+ansible-playbook -i ansible/inventory.ini ansible/site.yml --check --diff -e app_port=9090
+```
+
+The second real run should report `changed=0`. The `Ansible` workflow runs
+both passes in GitHub Actions. To check the M6 infrastructure rubric, run
+`python3 check_iac.py --path /path/to/inf345-project --tool terraform` using
+`check_iac.py` from the [Week 11 lab](https://github.com/inf345/inf345-week11-lab).
