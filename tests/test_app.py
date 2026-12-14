@@ -41,9 +41,7 @@ class AppTests(unittest.TestCase):
             f"http://127.0.0.1:{self.port}/"
         )
         self.assertEqual(response.read(), b"INF 345 Project")
-    
-    def test_fail(self):
-        self.assertEqual(1, 2)
+
 
 if __name__ == "__main__":
     unittest.main()
