@@ -43,8 +43,7 @@ class AppTests(unittest.TestCase):
         self.assertEqual(response.read(), b"INF 345 Project")
     
     def test_fail(self):
-	self.allassertEqual(1,2)
-
+        self.assertEqual(1, 2)
 
 if __name__ == "__main__":
     unittest.main()
